@@ -1,0 +1,77 @@
+/* .table-container {
+  margin: 20px auto;
+  width: 50%;
+  border: 1px solid #ddd;
+  background-color: #fff;
+  padding: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 8px;
+} */
+.table-container {
+  margin: 20px auto;
+  width: 50%;
+  border: 1px solid #ddd;
+  background-color: #fff;
+  padding: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+/* --- Estilos para los botones --- */
+
+
+.botones-container button {
+  margin: 15px;
+  background-color: #007bff;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+
+.botones-container button:hover {
+  background-color: #0056b3;
+}
+
+/* --- Estilos para la tabla --- */
+th {
+  background-color: #f2f2f2; /* Color de fondo para los encabezados */
+}
+
+td.precio-lista, td.precio-oferta {
+  text-align: right; /* Alinea los precios a la derecha */
+}
+
+/* --- Estilos para el botón "Ver en el sitio" --- */
+.ver-sitio-btn {
+  display: inline-block; /* Permite aplicar padding y márgenes */
+  padding: 5px 10px; /* Padding para el botón */
+  background-color: #4CAF50; /* Color de fondo del botón */
+  color: white; /* Color del texto del botón */
+  text-decoration: none; /* Elimina el subrayado del enlace */
+  border-radius: 5px; /* Bordes redondeados */
+}
+
+/* --- Estilos para el mensaje de error --- */
+.error-message {
+  color: red; /* Color del texto de error */
+  margin-bottom: 10px; /* Espacio debajo del mensaje de error */
+}

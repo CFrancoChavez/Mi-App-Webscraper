@@ -1,0 +1,112 @@
+/* #crud-container{
+    width: 90%;
+} */
+
+.crud-table {
+    width: 100%; /* La tabla ocupa todo el ancho disponible */
+    border-collapse: collapse;
+    background-color: white; /* Fondo blanco */
+    table-layout: fixed;
+    
+    
+}
+
+.crud-table th,
+.crud-table td {
+    padding: 8px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.crud-table th {
+    background-color: #f2f2f2;
+}
+/* Estilos para los campos de entrada */
+.crud-table input[type="text"] {
+    width: 90%; /* Ocupar todo el ancho de la celda */
+    box-sizing: border-box; /* Incluir el padding y el borde en el ancho total */
+    max-width: 250px; /* Ancho máximo para evitar que se expandan demasiado */
+}
+
+/* Estilos para los botones */
+.crud-table button {
+    margin: 5px;
+    cursor: pointer;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    color: white;
+}
+/* Estilos para botones de Editar */
+.crud-table button:nth-child(1) {
+    background-color: rgb(9, 138, 9);
+}
+
+.crud-table button:nth-child(1):hover {
+    background-color: darkgreen;
+}
+
+/* Estilos para botones de Eliminar */
+.crud-table button:nth-child(2) {
+    background-color: red;
+}
+
+.crud-table button:nth-child(2):hover {
+    background-color: darkred;
+}
+/* Estilos para las columnas */
+.crud-table th:nth-child(1),
+.crud-table td:nth-child(1) {
+    width: 10%;
+}
+
+.crud-table th:nth-child(2),
+.crud-table td:nth-child(2){
+ 
+    width: 10%; /* Ancho de las columnas de texto */
+}
+.crud-table th:nth-child(3),
+.crud-table td:nth-child(3) {
+    width: 20%; /* Ancho de la columna de fecha */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.crud-table th:nth-child(4),
+.crud-table td:nth-child(4) {
+    width: 15%; /* Ancho de la columna de URL */
+    overflow: hidden;
+    text-overflow: ellipsis;    
+}
+
+.crud-table th:nth-child(5),
+crud-table td:nth-child(5),
+.crud-table th:nth-child(6),
+.crud-table td:nth-child(6),
+crud-table th:nth-child(7),
+.crud-table td:nth-child(7) {
+    width: 15%; /* Ancho de las columnas de selectores */
+}
+
+.crud-table th:nth-child(8),
+.crud-table td:nth-child(8) {
+    width: 15%; /* Ancho de la columna de acciones */
+}
+#botones-container {
+    text-align: center; /* Centrar el contenedor */
+    margin-bottom: 15px;
+    
+}
+#botones-container button {
+    margin: 15px;
+    background-color: #007bff;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    
+}
+#botones-container button:hover {
+    background-color: #0056b3;
+  }

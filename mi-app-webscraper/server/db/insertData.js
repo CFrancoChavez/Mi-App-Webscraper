@@ -216,82 +216,132 @@ function limpiarPrecio(precio) {
   return isNaN(resultado) ? null : resultado;
 }
 
+// async function insertData(resultados) {
+//   try {
+//     const pool = await db.getConnection(); // Obtiene el pool de conexión
+
+//     // Obtener los IDs de todos los productos en ProductosNuevos en el mismo orden
+//     const productosNuevos = await pool
+//       .request()
+//       .query("SELECT id FROM ProductosNuevos ORDER BY id");
+
+//     const idsProductosNuevos = productosNuevos.recordset.map((row) => row.id);
+
+//     if (idsProductosNuevos.length === 0) {
+//       console.warn("No se encontraron productos en la tabla ProductosNuevos.");
+//       return;
+//     }
+
+//     if (idsProductosNuevos.length < resultados.length) {
+//       console.warn(
+//         "Advertencia: Hay más resultados en el scraping que productos en ProductosNuevos. Verifica los datos."
+//       );
+//     }
+
+//     for (let i = 0; i < resultados.length; i++) {
+//       const item = resultados[i];
+//       let supermercadoId;
+
+//       const supermercadoResult = await pool
+//         .request()
+//         .input("nombre", sql.VarChar, item.supermercado)
+//         .query("SELECT id FROM Supermercados WHERE nombre = @nombre");
+
+//       if (supermercadoResult.recordset.length > 0) {
+//         supermercadoId = supermercadoResult.recordset[0].id;
+//       } else {
+//         const insertSupermercado = await pool
+//           .request()
+//           .input("nombre", sql.VarChar, item.supermercado)
+//           .query(
+//             "INSERT INTO Supermercados (nombre) OUTPUT INSERTED.id VALUES (@nombre)"
+//           );
+//         supermercadoId = insertSupermercado.recordset[0].id;
+//       }
+
+//       const precioLista = limpiarPrecio(item.precioLista);
+//       const precioOferta = limpiarPrecio(item.precioOferta);
+
+//       if (precioLista === null && precioOferta === null) {
+//         console.warn(
+//           `Advertencia: Producto omitido por precios inválidos. Item: ${JSON.stringify(
+//             item
+//           )}`
+//         );
+//         continue;
+//       }
+
+//       // Insertar el producto en la tabla Productos
+//       const idProductoNuevo = idsProductosNuevos[i] || null; // Asignar el ID correspondiente o null si no hay más
+//       await pool
+//         .request()
+//         .input("supermercado_id", sql.Int, supermercadoId)
+//         .input("url", sql.VarChar, item.url)
+//         .input("nombre", sql.VarChar, item.nombre)
+//         .input("precioLista", sql.Decimal(10, 2), precioLista)
+//         .input("precioOferta", sql.Decimal(10, 2), precioOferta)
+//         .input("idProductoNuevo", sql.Int, idProductoNuevo)
+//         .query(
+//           `INSERT INTO Productos (supermercado_id, url, nombre, precioLista, precioOferta, IdProductoNuevo) 
+//            VALUES (@supermercado_id, @url, @nombre, @precioLista, @precioOferta, @idProductoNuevo)`
+//         );
+//     }
+
+//     console.log("Datos insertados correctamente.");
+//     await sql.close();
+//   } catch (err) {
+//     console.error("Error al insertar datos:", err);
+//   }
+// } 
+
+//Prueba de mejora
 async function insertData(resultados) {
-  try {
-    const pool = await db.getConnection(); // Obtiene el pool de conexión
+    try {
+        const pool = await db.getConnection(); // Obtiene el pool de conexión
 
-    // Obtener los IDs de todos los productos en ProductosNuevos en el mismo orden
-    const productosNuevos = await pool
-      .request()
-      .query("SELECT id FROM ProductosNuevos ORDER BY id");
+        for (const item of resultados) {
 
-    const idsProductosNuevos = productosNuevos.recordset.map((row) => row.id);
+            let supermercadoId;
+            const supermercadoResult = await pool
+                .request()
+                .input("nombre", sql.VarChar, item.supermercado)
+                .query("SELECT id FROM Supermercados WHERE nombre = @nombre");
 
-    if (idsProductosNuevos.length === 0) {
-      console.warn("No se encontraron productos en la tabla ProductosNuevos.");
-      return;
+            if (supermercadoResult.recordset.length > 0) {
+                supermercadoId = supermercadoResult.recordset[0].id;
+            } else {
+                const insertSupermercado = await pool
+                    .request()
+                    .input("nombre", sql.VarChar, item.supermercado)
+                    .query("INSERT INTO Supermercados (nombre) OUTPUT INSERTED.id VALUES (@nombre)");
+                supermercadoId = insertSupermercado.recordset[0].id;
+            }
+
+            const precioLista = limpiarPrecio(item.precioLista);
+            const precioOferta = limpiarPrecio(item.precioOferta);
+
+            if (precioLista === null && precioOferta === null) {
+                console.warn(`Advertencia: Producto omitido por precios inválidos. Item: ${JSON.stringify(item)}`);
+                continue;
+            }
+
+            await pool
+                .request()
+                .input("supermercado_id", sql.Int, supermercadoId)
+                .input("url", sql.VarChar, item.url)
+                .input("nombre", sql.VarChar, item.nombre)
+                .input("precioLista", sql.Decimal(10, 2), precioLista)
+                .input("precioOferta", sql.Decimal(10, 2), precioOferta)
+                .input('idProductoNuevo', sql.Int, item.producto_id)
+                .query(`INSERT INTO Productos (supermercado_id, url, nombre, precioLista, precioOferta, IdProductoNuevo) 
+                        VALUES (@supermercado_id, @url, @nombre, @precioLista, @precioOferta, @idProductoNuevo)`);
+
+            console.log("Datos insertados correctamente.");
+        }
+        await sql.close();
+    } catch (err) {
+        console.error("Error al insertar datos:", err);
     }
-
-    if (idsProductosNuevos.length < resultados.length) {
-      console.warn(
-        "Advertencia: Hay más resultados en el scraping que productos en ProductosNuevos. Verifica los datos."
-      );
-    }
-
-    for (let i = 0; i < resultados.length; i++) {
-      const item = resultados[i];
-      let supermercadoId;
-
-      const supermercadoResult = await pool
-        .request()
-        .input("nombre", sql.VarChar, item.supermercado)
-        .query("SELECT id FROM Supermercados WHERE nombre = @nombre");
-
-      if (supermercadoResult.recordset.length > 0) {
-        supermercadoId = supermercadoResult.recordset[0].id;
-      } else {
-        const insertSupermercado = await pool
-          .request()
-          .input("nombre", sql.VarChar, item.supermercado)
-          .query(
-            "INSERT INTO Supermercados (nombre) OUTPUT INSERTED.id VALUES (@nombre)"
-          );
-        supermercadoId = insertSupermercado.recordset[0].id;
-      }
-
-      const precioLista = limpiarPrecio(item.precioLista);
-      const precioOferta = limpiarPrecio(item.precioOferta);
-
-      if (precioLista === null && precioOferta === null) {
-        console.warn(
-          `Advertencia: Producto omitido por precios inválidos. Item: ${JSON.stringify(
-            item
-          )}`
-        );
-        continue;
-      }
-
-      // Insertar el producto en la tabla Productos
-      const idProductoNuevo = idsProductosNuevos[i] || null; // Asignar el ID correspondiente o null si no hay más
-      await pool
-        .request()
-        .input("supermercado_id", sql.Int, supermercadoId)
-        .input("url", sql.VarChar, item.url)
-        .input("nombre", sql.VarChar, item.nombre)
-        .input("precioLista", sql.Decimal(10, 2), precioLista)
-        .input("precioOferta", sql.Decimal(10, 2), precioOferta)
-        .input("idProductoNuevo", sql.Int, idProductoNuevo)
-        .query(
-          `INSERT INTO Productos (supermercado_id, url, nombre, precioLista, precioOferta, IdProductoNuevo) 
-           VALUES (@supermercado_id, @url, @nombre, @precioLista, @precioOferta, @idProductoNuevo)`
-        );
-    }
-
-    console.log("Datos insertados correctamente.");
-    await sql.close();
-  } catch (err) {
-    console.error("Error al insertar datos:", err);
-  }
 }
 
 module.exports = insertData;

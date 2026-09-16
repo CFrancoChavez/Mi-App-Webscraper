@@ -356,7 +356,8 @@ async function obtenerProductosDeBaseDeDatos() {
                     url: producto.url,
                     nombre: datos.nombre,
                     precioLista: datos.precioLista,
-                    precioOferta: datos.precioOferta
+                    precioOferta: datos.precioOferta,
+                    producto_id: producto.id //agregado ahora
                 });
 
                 console.log(`Datos obtenidos de ${producto.nombre}:`, datos);
